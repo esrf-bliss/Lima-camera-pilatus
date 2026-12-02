@@ -47,7 +47,7 @@ from tango.server import Device, attribute, command, device_property
 from lima import core
 from lima.server import AttrHelper
 
-from Lima import Pilatus as PilatusAcq
+from lima import pilatus as PilatusAcq
 
 
 class Pilatus(Device):
