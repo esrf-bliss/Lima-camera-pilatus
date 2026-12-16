@@ -22,7 +22,8 @@ namespace Pilatus
         SETTING_ROI,
         KILL_ACQUISITION,
         RUNNING,
-	RESET_HIGH_VOLTAGE
+	RESET_HIGH_VOLTAGE,
+	ANYCMD
       };
 
     enum Gain
@@ -31,7 +32,8 @@ namespace Pilatus
         LOW,
         MID,
         HIGH,
-        UHIGH
+        UHIGH,
+        AUTOG
       };
 
     enum TriggerMode

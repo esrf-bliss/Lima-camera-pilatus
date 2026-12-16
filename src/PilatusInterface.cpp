@@ -407,6 +407,13 @@ void SyncCtrlObj::prepareAcq()
 	     exposure_period = 0.015;
 	 }
        }
+
+    if(m_det_info.isPilatus2())
+      {
+      if (trig_mode == ExtTrigMult && exposure > 16.0)
+	exposure_period = exposure + 0.015;
+      }
+
     DEB_TRACE() << DEB_VAR1(exposure_period);
     m_cam.setExposurePeriod(exposure_period);
 	
