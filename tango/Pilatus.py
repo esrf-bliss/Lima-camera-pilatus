@@ -147,12 +147,7 @@ class Pilatus(Device):
     # ------------------------------------------------------------------
     def _threshold_gain_fget(self):
         gain = self._PilatusCamera.gain()
-        if gain is None:
-            return "Not_supported"
-        gain = AttrHelper.getDictKey(self._ThresholdGain, gain)
-        if gain is None:
-            gain = "Not_supported"
-        return gain
+        return AttrHelper.getDictKey(self._ThresholdGain, gain.value)
 
     def _threshold_gain_fset(self, data):
         gain = AttrHelper.getDictValue(self._ThresholdGain, data)
@@ -241,7 +236,7 @@ class Pilatus(Device):
 
     def _cam_state_fget(self):
         status = self._PilatusCamera.status()
-        return AttrHelper.getDictKey(self._CamStatus, status)
+        return AttrHelper.getDictKey(self._CamStatus, status.value)
 
     cam_state = attribute(
         dtype=str,
