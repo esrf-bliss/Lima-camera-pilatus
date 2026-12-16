@@ -41,6 +41,7 @@
 #         (c) - Bliss - ESRF
 #=============================================================================
 #
+import tango
 from tango import AttrWriteType, DevState
 from tango.server import Device, attribute, command, device_property
 
@@ -66,29 +67,29 @@ class Pilatus(Device):
 
     _FillMode = {'ON': True, 'OFF': False}
     _ThresholdGain = {
-        'DEFAULT': 0,
-        'LOW': 1,
-        'MID': 2,
-        'HIGH': 3,
-        'ULTRA_HIGH': 4,
-        'AUTO': 5,
-        'Not_supported': None,
+        'DEFAULT': PilatusAcq.Camera.Gain.DEFAULT_GAIN,
+        'LOW': PilatusAcq.Camera.Gain.LOW,
+        'MID': PilatusAcq.Camera.Gain.MID,
+        'HIGH': PilatusAcq.Camera.Gain.HIGH,
+        'ULTRA_HIGH': PilatusAcq.Camera.Gain.UHIGH,
+        'AUTO': PilatusAcq.Camera.Gain.AUTOG,
     }
     _CamStatus = {
-        'ERROR': 0,
-        'DISCONNECTED': 1,
-        'STANDBY': 2,
-        'SETTING_ENERGY': 3,
-        'SETTING_THRESHOLD': 4,
-        'SETTING_EXPOSURE': 5,
-        'SETTING_NB_IMAGE_IN_SEQUENCE': 6,
-        'SETTING_EXPOSURE_PERIOD': 7,
-        'SETTING_HARDWARE_TRIGGER_DELAY': 8,
-        'SETTING_EXPOSURE_PER_FRAME': 9,
-        'SETTING_ROI': 10,
-        'KILL_ACQUISITION': 11,
-        'RUNNING': 12,
-        'ANYCMD': 13,
+        'ERROR': PilatusAcq.Camera.Status.ERROR,
+        'DISCONNECTED': PilatusAcq.Camera.Status.DISCONNECTED,
+        'STANDBY': PilatusAcq.Camera.Status.STANDBY,
+        'SETTING_ENERGY': PilatusAcq.Camera.Status.SETTING_ENERGY,
+        'SETTING_THRESHOLD': PilatusAcq.Camera.Status.SETTING_THRESHOLD,
+        'SETTING_EXPOSURE': PilatusAcq.Camera.Status.SETTING_EXPOSURE,
+        'SETTING_NB_IMAGE_IN_SEQUENCE': PilatusAcq.Camera.Status.SETTING_NB_IMAGE_IN_SEQUENCE,
+        'SETTING_EXPOSURE_PERIOD': PilatusAcq.Camera.Status.SETTING_EXPOSURE_PERIOD,
+        'SETTING_HARDWARE_TRIGGER_DELAY': PilatusAcq.Camera.Status.SETTING_HARDWARE_TRIGGER_DELAY,
+        'SETTING_EXPOSURE_PER_FRAME': PilatusAcq.Camera.Status.SETTING_EXPOSURE_PER_FRAME,
+        'SETTING_ROI': PilatusAcq.Camera.Status.SETTING_ROI,
+        'KILL_ACQUISITION': PilatusAcq.Camera.Status.KILL_ACQUISITION,
+        'RUNNING': PilatusAcq.Camera.Status.RUNNING,
+        'RESET_HIGH_VOLTAGE': PilatusAcq.Camera.Status.RESET_HIGH_VOLTAGE,
+        'ANYCMD': PilatusAcq.Camera.Status.ANYCMD,
     }
     _ReadoutRoi = {
         'C60': core.Roi(0, 0, 0, 0),  # Full frame for 6M (0,0,2463,2527)
@@ -147,10 +148,14 @@ class Pilatus(Device):
     # ------------------------------------------------------------------
     def _threshold_gain_fget(self):
         gain = self._PilatusCamera.gain()
-        return AttrHelper.getDictKey(self._ThresholdGain, gain.value)
+        return AttrHelper.getDictKey(self._ThresholdGain, gain)
 
     def _threshold_gain_fset(self, data):
         gain = AttrHelper.getDictValue(self._ThresholdGain, data)
+        if gain is None:
+            tango.Except.throw_exception(
+                "WrongData", "Wrong value threshold_gain: %s" % data, "LimaCCDs Class"
+            )
         threshold = self._PilatusCamera.threshold()
         self._PilatusCamera.setThresholdGain(threshold, gain)
 
@@ -236,7 +241,7 @@ class Pilatus(Device):
 
     def _cam_state_fget(self):
         status = self._PilatusCamera.status()
-        return AttrHelper.getDictKey(self._CamStatus, status.value)
+        return AttrHelper.getDictKey(self._CamStatus, status)
 
     cam_state = attribute(
         dtype=str,
